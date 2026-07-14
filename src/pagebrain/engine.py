@@ -80,7 +80,7 @@ class Engine:
     self.tokenizer.pad_token = self.tokenizer.eos_token
 
     # !! Need logic to determine BlockManager constructor arguments from current model and hardware settings !!
-    self.config.num_blocks = 5000
+    self.config.num_blocks = 1000
     self.config.num_layers = 12
     self.config.num_heads = 12
     self.config.d_head = 64

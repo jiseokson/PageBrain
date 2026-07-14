@@ -33,7 +33,15 @@ class BlockManager:
     self.free_list = [list(range(num_blocks)) for _ in range(num_layers)]
 
   def alloc(self, layer_idx: int, num_pages: int):
-    # !! Need to implement safeguard logic for when no pages are available for allocation !!
+    num_pages = int(num_pages)
+    if num_pages < 0:
+      raise ValueError('num_pages must be non-negative')
+    if num_pages > len(self.free_list[layer_idx]):
+      raise RuntimeError(
+        f'not enough free blocks in layer {layer_idx}: '
+        f'requested {num_pages}, available {len(self.free_list[layer_idx])}'
+      )
+
     pages = [self.free_list[layer_idx].pop() for _ in range(num_pages)]
     return pages
 
