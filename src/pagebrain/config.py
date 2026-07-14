@@ -6,10 +6,10 @@ import torch
 class PageBrainConfig:
   def __init__(self, args: Namespace):
     # Engine
-    self.MAX_FETCH_REQ = 64
+    self.MAX_FETCH_REQ = 128
     # Scheduler
-    self.MAX_SEQ = 256
-    self.MAX_PREFILL_LEN = 128
+    self.MAX_SEQ = 1024
+    self.MAX_PREFILL_LEN = 256
 
     self.host = args.host
     self.port = args.port

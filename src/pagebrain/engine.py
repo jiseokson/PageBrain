@@ -72,7 +72,7 @@ class Engine:
 
   def _init(self):
     self.base_model = AutoModelForCausalLM.from_pretrained(
-      self.config.model_name, torch_dtype=self.config.dtype,
+      self.config.model_name, dtype=self.config.dtype,
     ).to(self.config.device)
     self.config.base_model_config = self.base_model.config
 
@@ -80,7 +80,7 @@ class Engine:
     self.tokenizer.pad_token = self.tokenizer.eos_token
 
     # !! Need logic to determine BlockManager constructor arguments from current model and hardware settings !!
-    self.config.num_blocks = 200
+    self.config.num_blocks = 5000
     self.config.num_layers = 12
     self.config.num_heads = 12
     self.config.d_head = 64
@@ -102,7 +102,7 @@ class Engine:
   async def engine_loop(self):
     while True:
       await self.step()
-      await asyncio.sleep(0.01)
+      await asyncio.sleep(0)
 
   async def step(self):
     # Gather newly arrived requests and add them to the scheduler
