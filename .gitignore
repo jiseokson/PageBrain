@@ -24,6 +24,8 @@ venv/
 *.tmp
 *.bak
 *.csv
+benchmark_data/
+benchmark_results/
 
 # Test / coverage
 htmlcov/
