@@ -42,12 +42,28 @@ class CacheManager:
     logger.debug(f'total_tokens: {total_tokens.tolist()}')
     logger.debug(f'total_pages:  {total_pages.tolist()}')
 
-    for seq_id, total_page in zip(seq_ids, total_pages):
-      allocated_blocks = len(self.block_table[(seq_id, layer_idx)])
+    target_pages = {}
+    for seq_id, total_page in zip(seq_ids, total_pages.tolist()):
+      key = (seq_id, layer_idx)
+      target_pages[key] = max(target_pages.get(key, 0), total_page)
+
+    allocation_plan = []
+    for key, total_page in target_pages.items():
+      allocated_blocks = len(self.block_table.get(key, []))
       if allocated_blocks < total_page:
-        num_pages = total_page - allocated_blocks
-        pages = self.block_manager.alloc(layer_idx, num_pages)
-        self.block_table[(seq_id, layer_idx)].extend(pages)
+        allocation_plan.append((key, total_page - allocated_blocks))
+
+    required_pages = sum(num_pages for _, num_pages in allocation_plan)
+    available_pages = len(self.block_manager.free_list[layer_idx])
+    if required_pages > available_pages:
+      raise RuntimeError(
+        f'not enough free blocks in layer {layer_idx}: '
+        f'requested {required_pages}, available {available_pages}'
+      )
+
+    for key, num_pages in allocation_plan:
+      pages = self.block_manager.alloc(layer_idx, num_pages)
+      self.block_table[key].extend(pages)
 
     # Compute target page indices and start offsets for writing
     first_page_ids = (input_pos[:, 0] // self.page_size).tolist()    # [B]
