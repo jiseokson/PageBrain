@@ -125,7 +125,14 @@ class Engine:
     next_token_ids: torch.Tensor = self.executor.step(seq_group)
 
     # Update each state of Sequence in SequenceGroup & Scheduler
-    next_tokens = self.tokenizer.batch_decode(next_token_ids.tolist())
+    # Decode one token per sample.  A flat token-id list is interpreted by
+    # GPT-2's batch_decode as a single sequence, which returns a one-element
+    # list and silently truncates SequenceGroup.update()'s zip() to the first
+    # sequence of the batch.
+    next_token_id_list = [int(value) for value in next_token_ids.tolist()]
+    next_tokens = self.tokenizer.batch_decode(
+      [[token_id] for token_id in next_token_id_list]
+    )
     # Sequence group update and scheduler update must be applied in this order
     # because the scheduler determines completion based on the number of newly generated tokens.
     seq_group.update(next_token_ids, next_tokens)
@@ -166,7 +173,7 @@ class Engine:
         token_event = {
           'event': 'token',
           'request_id': seq.id,
-          'text': seq.gen_tokens[-1],
+          'text': seq.gen_tokens[seq.reply_idx],
         }
         seq.reply_idx += 1
         yield f'data: {json.dumps(token_event, ensure_ascii=False)}\n\n'

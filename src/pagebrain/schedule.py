@@ -42,8 +42,11 @@ class Scheduler:
       except IndexError:
         break
 
-      if seq.input_len == 0:
-        seq.input_len = min(len(seq.token_buffer), self.MAX_PREFILL_LEN)
+      # Always (re)compute the next chunk length.  After a prefill chunk,
+      # SequenceGroup.update() leaves input_len=1; without this, the rest of a
+      # prompt longer than MAX_PREFILL_LEN advanced one token per step.  Decode
+      # sequences have a one-token buffer, so they still get input_len=1.
+      seq.input_len = min(len(seq.token_buffer), self.MAX_PREFILL_LEN)
 
     if len(seqs) == 0:
       return None

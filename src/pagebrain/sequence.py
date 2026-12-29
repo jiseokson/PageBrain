@@ -75,7 +75,15 @@ class SequenceGroup:
       self.input_ids[sample_idx, :seq.input_len] = torch.tensor(seq.token_buffer[:seq.input_len])
 
   def update(self, next_token_ids: torch.Tensor, next_tokens: List[str]):
-    for seq, next_token_id, next_token in zip(self.seqs, next_token_ids.tolist(), next_tokens):
+    next_token_id_list = next_token_ids.tolist()
+    if len(next_token_id_list) != len(self.seqs) or len(next_tokens) != len(self.seqs):
+      raise RuntimeError(
+        f'batch token decode mismatch: {len(self.seqs)} sequences, '
+        f'{len(next_token_id_list)} token ids, {len(next_tokens)} token texts'
+      )
+    for sample_idx, seq in enumerate(self.seqs):
+      next_token_id = next_token_id_list[sample_idx]
+      next_token = next_tokens[sample_idx]
       if seq.input_len == len(seq.token_buffer):
         seq.token_buffer.append(next_token_id)
         seq.gen_tokens.append(next_token)
